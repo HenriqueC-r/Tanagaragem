@@ -11,6 +11,13 @@ export class ApiError extends Error {
   }
 }
 
+let unauthorizedHandler = null
+
+// O roteador registra aqui o que fazer quando o servidor recusa um token (401).
+export function setUnauthorizedHandler(handler) {
+  unauthorizedHandler = handler
+}
+
 async function request(path, { params = {}, method = 'GET', body = null, token = null } = {}) {
   const url = new URL(API_URL + path)
 
@@ -33,6 +40,11 @@ async function request(path, { params = {}, method = 'GET', body = null, token =
   const data = await response.json().catch(() => null)
 
   if (!response.ok) {
+    // Mandamos um token e ele foi recusado: a sessão venceu ou foi revogada.
+    if (response.status === 401 && token && unauthorizedHandler) {
+      unauthorizedHandler()
+    }
+
     throw new ApiError(response.status, data)
   }
 
@@ -48,3 +60,14 @@ export const login = (credentials) => request('/login', { method: 'POST', body: 
 export const register = (details) => request('/register', { method: 'POST', body: details })
 export const getCurrentUser = (token) => request('/me', { token })
 export const logout = (token) => request('/logout', { method: 'POST', token })
+
+// Área do anunciante (exigem login)
+export const getMyVehicles = (token, params = {}) => request('/my/vehicles', { token, params })
+export const publishVehicle = (token, id) =>
+  request(`/my/vehicles/${id}/publish`, { method: 'POST', token })
+export const pauseVehicle = (token, id) =>
+  request(`/my/vehicles/${id}/pause`, { method: 'POST', token })
+export const markVehicleSold = (token, id) =>
+  request(`/my/vehicles/${id}/sold`, { method: 'POST', token })
+export const deleteVehicle = (token, id) =>
+  request(`/my/vehicles/${id}`, { method: 'DELETE', token })

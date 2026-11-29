@@ -61,5 +61,6 @@ export function useAuth() {
     login,
     loadUser,
     logout,
+    clearSession,
   }
 }

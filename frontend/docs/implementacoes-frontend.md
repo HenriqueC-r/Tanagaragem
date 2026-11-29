@@ -25,17 +25,21 @@ npm run build
 
 As rotas da aplicação ficam em [`src/router/routes.js`](../src/router/routes.js). O router está configurado para usar hash na URL; por exemplo, a página de detalhes aparece como `/#/veiculos/10`.
 
-| Caminho         | Página                  | Observação                                                                                 |
-| --------------- | ----------------------- | ------------------------------------------------------------------------------------------ |
-| `/`             | `IndexPage.vue`         | Página inicial.                                                                            |
-| `/veiculos`     | `VehiclesPage.vue`      | Busca e listagem de veículos.                                                              |
-| `/veiculos/:id` | `VehicleDetailPage.vue` | Detalhes do veículo. A rota explícita evita que links para um veículo caiam na página 404. |
-| `/entrar`       | `LoginPage.vue`         | Login integrado com a API.                                                                 |
-| `/cadastrar`    | `RegisterPage.vue`      | Cadastro integrado para pessoa física ou loja.                                             |
-| `/anunciar`     | `ComingSoonPage.vue`    | Placeholder informando que o cadastro de anúncio estará disponível em breve.               |
-| demais caminhos | `ErrorNotFound.vue`     | Página 404.                                                                                |
+| Caminho                 | Página                  | Observação                                                                                 |
+| ----------------------- | ----------------------- | ------------------------------------------------------------------------------------------ |
+| `/`                     | `IndexPage.vue`         | Página inicial.                                                                            |
+| `/veiculos`             | `VehiclesPage.vue`      | Busca e listagem de veículos.                                                              |
+| `/veiculos/:id`         | `VehicleDetailPage.vue` | Detalhes do veículo. A rota explícita evita que links para um veículo caiam na página 404. |
+| `/planos`               | `PlansPage.vue`         | Preços para pessoa física ou loja; usa o tipo da conta autenticada como seleção inicial.   |
+| `/entrar`               | `LoginPage.vue`         | Login integrado com a API.                                                                 |
+| `/cadastrar`            | `RegisterPage.vue`      | Cadastro integrado para pessoa física ou loja.                                             |
+| `/minha-conta/anuncios` | `MyVehiclesPage.vue`    | Lista e gerencia os anúncios do usuário autenticado.                                       |
+| `/anunciar`             | —                       | Redireciona para `/minha-conta/anuncios`, que exige login.                                 |
+| demais caminhos         | `ErrorNotFound.vue`     | Página 404.                                                                                |
 
-`VehicleCard.vue` navega para `/veiculos/{id}` ao ser selecionado. A tela `/anunciar` continua informativa; o fluxo de criação de anúncios ainda não foi implementado no frontend.
+`VehicleCard.vue` navega para `/veiculos/{id}` ao ser selecionado. A área de anúncios permite gerenciar anúncios existentes; o formulário para criar um novo anúncio ainda não está disponível no frontend.
+
+Na página de planos, a aba Loja ou Pessoa física acompanha o tipo da conta autenticada. O botão de conta grátis também encaminha para o cadastro com o tipo correspondente pré-selecionado; a pessoa pode alterá-lo no formulário.
 
 ## Login e sessão
 

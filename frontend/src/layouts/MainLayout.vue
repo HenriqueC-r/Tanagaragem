@@ -52,6 +52,10 @@
             <q-list style="min-width: 190px">
               <q-item-label header>{{ user?.name || 'Minha conta' }}</q-item-label>
               <q-separator />
+              <q-item v-close-popup clickable to="/minha-conta/anuncios">
+                <q-item-section avatar><q-icon name="directions_car" /></q-item-section>
+                <q-item-section>Meus anúncios</q-item-section>
+              </q-item>
               <q-item v-close-popup clickable @click="handleLogout">
                 <q-item-section avatar><q-icon name="logout" /></q-item-section>
                 <q-item-section>Sair</q-item-section>
@@ -108,7 +112,17 @@
           <q-item-section avatar><q-icon name="person_add" /></q-item-section>
           <q-item-section>Cadastrar</q-item-section>
         </q-item>
-        <q-item v-else v-ripple clickable @click="handleLogout">
+        <q-item
+          v-if="isAuthenticated"
+          v-ripple
+          clickable
+          to="/minha-conta/anuncios"
+          @click="drawer = false"
+        >
+          <q-item-section avatar><q-icon name="directions_car" /></q-item-section>
+          <q-item-section>Meus anúncios</q-item-section>
+        </q-item>
+        <q-item v-if="isAuthenticated" v-ripple clickable @click="handleLogout">
           <q-item-section avatar><q-icon name="logout" /></q-item-section>
           <q-item-section>Sair da conta</q-item-section>
         </q-item>

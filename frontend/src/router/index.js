@@ -6,6 +6,8 @@ import {
   createWebHistory,
 } from 'vue-router'
 
+import { setUnauthorizedHandler } from '../api'
+import { useAuth } from '../stores/auth'
 import routes from './routes.js'
 
 /*
@@ -32,6 +34,29 @@ export default defineRouter((/* { store, ssrContext } */) => {
     // quasar.conf.js -> build -> vueRouterMode
     // quasar.conf.js -> build -> publicPath
     history: createHistory(import.meta.env.QUASAR_VUE_ROUTER_BASE),
+  })
+
+  const auth = useAuth()
+
+  // Telas marcadas com meta.requiresAuth só abrem para quem está logado.
+  // Quem não está vai para o login e volta para cá depois de entrar.
+  Router.beforeEach((to) => {
+    if (to.meta.requiresAuth && !auth.isAuthenticated.value) {
+      return { path: '/entrar', query: { redirect: to.fullPath } }
+    }
+
+    return true
+  })
+
+  // Se o servidor recusar o token (401), limpa a sessão e, se a pessoa
+  // estiver numa tela protegida, leva para o login.
+  setUnauthorizedHandler(() => {
+    auth.clearSession()
+
+    const current = Router.currentRoute.value
+    if (current.meta.requiresAuth) {
+      Router.push({ path: '/entrar', query: { redirect: current.fullPath } })
+    }
   })
 
   return Router

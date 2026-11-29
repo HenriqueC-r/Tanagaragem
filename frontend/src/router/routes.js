@@ -28,12 +28,14 @@ const routes = [
         component: () => import('../pages/RegisterPage.vue'),
       },
       {
+        path: 'minha-conta/anuncios',
+        component: () => import('../pages/MyVehiclesPage.vue'),
+        meta: { requiresAuth: true },
+      },
+      // Por enquanto "Anunciar" leva à lista; vira o formulário na próxima etapa.
+      {
         path: 'anunciar',
-        component: () => import('../pages/ComingSoonPage.vue'),
-        props: {
-          title: 'Anunciar veículo',
-          description: 'A página para anunciar um veículo estará disponível em breve.',
-        },
+        redirect: '/minha-conta/anuncios',
       },
     ],
   },

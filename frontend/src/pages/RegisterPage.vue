@@ -297,7 +297,10 @@
 
 <script setup>
 import { computed, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { ApiError, register as requestRegister } from '../api'
+
+const route = useRoute()
 
 const states = [
   { label: 'Acre (AC)', value: 'AC' },
@@ -334,7 +337,7 @@ const form = reactive({
   email: '',
   password: '',
   password_confirmation: '',
-  type: 'person',
+  type: route.query.tipo === 'loja' ? 'store' : 'person',
   cpf: '',
   phone: '',
   city: '',

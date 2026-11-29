@@ -117,7 +117,7 @@
                 color="primary"
                 label="Criar conta grátis"
                 class="full-width"
-                to="/cadastrar"
+                :to="{ path: '/cadastrar', query: { tipo: type === 'store' ? 'loja' : 'pessoa' } }"
               />
               <q-btn
                 v-else
@@ -170,19 +170,36 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { getPlans } from '../api'
+import { useAuth } from '../stores/auth'
 
 const route = useRoute()
+const { user } = useAuth()
 
 const plans = ref([])
 const loading = ref(true)
 const error = ref('')
 
-// /planos?tipo=loja já abre na aba de lojas.
-const type = ref(route.query.tipo === 'loja' ? 'store' : 'person')
+function accountPlanType(account) {
+  return account?.type === 'store' ? 'store' : 'person'
+}
+
+// /planos?tipo=loja abre na aba de lojas; sem tipo explícito, usa o perfil da conta.
+const type = ref(route.query.tipo === 'loja' ? 'store' : accountPlanType(user.value))
 const withFeatured = ref(false)
+
+watch(user, (account) => {
+  if (!route.query.tipo) type.value = accountPlanType(account)
+})
+
+watch(
+  () => route.query.tipo,
+  (requestedType) => {
+    type.value = requestedType === 'loja' ? 'store' : accountPlanType(user.value)
+  },
+)
 
 const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 

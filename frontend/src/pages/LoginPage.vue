@@ -106,11 +106,12 @@
 
 <script setup>
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { Notify } from 'quasar'
 import { ApiError } from '../api'
 import { useAuth } from '../stores/auth'
 
+const route = useRoute()
 const router = useRouter()
 const auth = useAuth()
 
@@ -119,6 +120,15 @@ const password = ref('')
 const showPassword = ref(false)
 const loading = ref(false)
 const errorMessage = ref('')
+
+// Só aceita caminhos internos (começam com uma barra), para ninguém usar o
+// login para mandar a pessoa a outro site (open redirect).
+function redirectTarget() {
+  const target = route.query.redirect
+  return typeof target === 'string' && target.startsWith('/') && !target.startsWith('//')
+    ? target
+    : '/'
+}
 
 function isValidEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
@@ -134,7 +144,7 @@ async function submit() {
       type: 'positive',
       message: 'Login realizado com sucesso!',
     })
-    await router.replace('/')
+    await router.replace(redirectTarget())
   } catch (error) {
     if (error instanceof ApiError) {
       if (error.status === 429) {
