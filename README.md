@@ -52,6 +52,7 @@ O repositório contém duas aplicações independentes:
 - Cadastro e login com tokens Sanctum.
 - Área autenticada para gerenciar veículos e fotos, incluindo publicação, pausa e marcação como vendido.
 - Regras de publicação relacionadas a fotos, status do anúncio e limites do plano.
+- Referência de endpoints, campos e exemplos: [Documentação da API](./docs/api.md).
 
 > O projeto está em desenvolvimento. A presença de endpoints no backend não significa que todos os fluxos já estejam disponíveis na interface.
 
@@ -163,14 +164,16 @@ docker compose exec app php artisan test
 
 O frontend usa URLs com hash, por exemplo `/#/veiculos/10`.
 
-| Caminho         | Conteúdo                   |
-| --------------- | -------------------------- |
-| `/`             | Página inicial             |
-| `/veiculos`     | Busca e listagem           |
-| `/veiculos/:id` | Detalhes do veículo        |
-| `/entrar`       | Login integrado à API      |
-| `/cadastrar`    | Cadastro de pessoa ou loja |
-| `/anunciar`     | Tela provisória de anúncio |
+| Caminho                 | Conteúdo                                        |
+| ----------------------- | ----------------------------------------------- |
+| `/`                     | Página inicial                                  |
+| `/veiculos`             | Busca e listagem                                |
+| `/veiculos/:id`         | Detalhes do veículo                             |
+| `/planos`               | Planos para pessoa física ou loja               |
+| `/entrar`               | Login integrado à API                           |
+| `/cadastrar`            | Cadastro de pessoa ou loja                      |
+| `/minha-conta/anuncios` | Anúncios da conta autenticada                   |
+| `/anunciar`             | Redireciona para a área de anúncios (com login) |
 
 ## Estrutura do repositório
 
@@ -178,11 +181,17 @@ O frontend usa URLs com hash, por exemplo `/#/veiculos/10`.
 .
 ├── backend/       # API Laravel, banco, migrações e testes
 ├── docker/        # Configuração de PHP-FPM e Nginx
+├── docs/          # Documentação geral da API
 ├── frontend/      # Aplicação Vue 3 + Quasar
 └── docker-compose.yml
 ```
 
 Para detalhes sobre as rotas, a implementação responsiva e os componentes do frontend, consulte [Implementações do frontend](./frontend/docs/implementacoes-frontend.md).
+
+## Documentação
+
+- [API: endpoints, autenticação, filtros e exemplos](./docs/api.md)
+- [Frontend: rotas, comportamento e implementação](./frontend/docs/implementacoes-frontend.md)
 
 ## Contribuição
 
