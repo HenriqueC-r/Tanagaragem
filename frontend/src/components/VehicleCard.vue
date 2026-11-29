@@ -37,7 +37,7 @@
         </span>
       </div>
 
-      <div class="row items-center justify-between q-mt-sm">
+      <div class="vehicle-price row items-center justify-between">
         <div class="text-h6 text-weight-bold text-positive">
           {{ formatPrice(vehicle.price_cents) }}
         </div>
@@ -98,6 +98,45 @@ function open() {
 .no-photo {
   aspect-ratio: 4 / 3;
   background: #f1f1f1;
+}
+
+/* Computador e tablet: cards da mesma fileira com a mesma altura. */
+@media (min-width: 601px) {
+  .vehicle-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .vehicle-card :deep(.q-card__section) {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* A cidade ocupa a linha toda; ano e km ficam juntos na linha de baixo. */
+  .vehicle-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    margin-top: 4px;
+    line-height: 1.3;
+  }
+
+  .vehicle-meta > span {
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .vehicle-meta > span:first-child {
+    flex-basis: 100%;
+  }
+
+  /* O preço sempre no pé do card, mesmo quando o conteúdo acima é menor. */
+  .vehicle-price {
+    margin-top: auto;
+    padding-top: 8px;
+  }
 }
 
 @media (max-width: 600px) {
@@ -163,7 +202,7 @@ function open() {
     white-space: nowrap;
   }
 
-  .vehicle-card :deep(.q-mt-sm) {
+  .vehicle-price {
     margin-top: 5px;
   }
 
