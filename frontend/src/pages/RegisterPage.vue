@@ -68,7 +68,7 @@
               {{ errorMessage }}
             </q-banner>
 
-            <q-form class="column q-gutter-sm" @submit.prevent="submit">
+            <q-form class="register-form" @submit.prevent="submit">
               <div class="text-subtitle2 text-weight-bold">Tipo de conta</div>
               <q-btn-toggle
                 v-model="form.type"
@@ -89,7 +89,12 @@
               <q-input
                 v-model.trim="form.name"
                 outlined
-                label="Nome completo"
+                :label="isStore ? 'Nome completo do responsável' : 'Nome completo'"
+                :hint="
+                  isStore
+                    ? 'Use o mesmo nome do titular ou sócio do CNPJ, para a aprovação automática.'
+                    : ''
+                "
                 autocomplete="name"
                 maxlength="255"
                 :disable="loading"
@@ -113,11 +118,11 @@
                 <template #prepend><q-icon name="business" /></template>
               </q-input>
 
-              <div class="form-row">
+              <div class="form-row" :class="{ 'form-row--single': !isStore }">
                 <q-input
                   v-model="form.cpf"
                   outlined
-                  label="CPF"
+                  :label="isStore ? 'CPF do responsável' : 'CPF'"
                   mask="###.###.###-##"
                   autocomplete="off"
                   :disable="loading"
@@ -162,25 +167,36 @@
 
               <q-input
                 :model-value="phoneDisplay"
-                @update:model-value="updatePhone"
                 outlined
                 label="Telefone"
+                hint="Ex.: (99) 99999-9999"
                 type="tel"
                 autocomplete="tel"
                 inputmode="tel"
                 :disable="loading"
                 :rules="[
-                  (value) => [10, 11].includes(digits(value).length) || 'Informe um telefone válido.',
+                  (value) =>
+                    [10, 11].includes(digits(value).length) || 'Informe um telefone válido.',
                 ]"
                 lazy-rules
+                @update:model-value="updatePhone"
               >
                 <template #prepend><q-icon name="phone" /></template>
               </q-input>
-              <div class="text-caption text-grey-7 phone-hint">
-                Ex.: (99) 9999-9999 ou (99) 99999-9999
-              </div>
 
               <div class="form-row">
+                <q-select
+                  v-model="form.state"
+                  outlined
+                  label="Estado"
+                  :options="states"
+                  emit-value
+                  map-options
+                  :disable="loading"
+                  :rules="[(value) => !!value || 'Selecione seu estado.']"
+                  lazy-rules
+                />
+
                 <q-select
                   :key="cityOptions.length"
                   v-model="form.city"
@@ -202,24 +218,8 @@
                     </q-item>
                   </template>
                 </q-select>
-
-                <q-select
-                  v-model="form.state"
-                  outlined
-                  label="Estado"
-                  :options="states"
-                  emit-value
-                  map-options
-                  :disable="loading"
-                  :rules="[(value) => !!value || 'Selecione seu estado.']"
-                  lazy-rules
-                />
               </div>
-              <q-banner
-                v-if="cityLoadError"
-                rounded
-                class="bg-orange-1 text-orange-10 q-mb-sm"
-              >
+              <q-banner v-if="cityLoadError" rounded class="bg-orange-1 text-orange-10 q-mb-sm">
                 <template #avatar><q-icon name="warning" /></template>
                 Não foi possível carregar as cidades. Confira sua conexão e tente novamente.
                 <template #action>
@@ -443,7 +443,8 @@ async function submit() {
   const payload = {
     ...form,
     cpf: digits(form.cpf),
-    phone: formatPhone(form.phone),
+    // O telefone vai só com dígitos, como CPF e CNPJ: a máscara é só para exibir.
+    phone: digits(form.phone),
     cnpj: isStore.value ? digits(form.cnpj) : null,
     company_name: isStore.value ? form.company_name : null,
   }
@@ -479,8 +480,7 @@ async function submit() {
 <style scoped>
 .register-page {
   min-height: 100%;
-  background:
-    radial-gradient(ellipse at 12% 18%, rgba(229, 57, 53, 0.1), transparent 34%), #f5f6f8;
+  background: radial-gradient(ellipse at 12% 18%, rgba(229, 57, 53, 0.1), transparent 34%), #f5f6f8;
 }
 
 .register-layout {
@@ -495,12 +495,11 @@ async function submit() {
   box-shadow: 0 24px 70px rgba(15, 22, 36, 0.14);
 }
 
+/* O painel escuro estica junto com o card do formulário (sem altura fixa),
+   assim não sobra faixa branca embaixo dele. */
 .register-intro {
-  position: sticky;
-  top: 24px;
-  height: calc(100vh - 48px);
+  position: relative;
   min-height: 500px;
-  max-height: 740px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -553,10 +552,21 @@ async function submit() {
   margin: 0 auto;
 }
 
+/* Sem q-gutter: todos os filhos começam na mesma borda esquerda. */
+.register-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .form-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+}
+
+.form-row--single {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .account-type-toggle {
@@ -604,11 +614,7 @@ async function submit() {
   }
 
   .register-intro {
-    position: relative;
-    top: auto;
-    height: auto;
     min-height: 0;
-    max-height: none;
     padding: 24px;
   }
 
