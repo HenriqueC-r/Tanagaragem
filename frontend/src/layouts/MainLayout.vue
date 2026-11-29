@@ -100,23 +100,11 @@
           <q-item-section>{{ link.label }}</q-item-section>
         </q-item>
 
-        <q-item
-          v-if="!isAuthenticated"
-          v-ripple
-          clickable
-          to="/entrar"
-          @click="drawer = false"
-        >
+        <q-item v-if="!isAuthenticated" v-ripple clickable to="/entrar" @click="drawer = false">
           <q-item-section avatar><q-icon name="person" /></q-item-section>
           <q-item-section>Entrar</q-item-section>
         </q-item>
-        <q-item
-          v-if="!isAuthenticated"
-          v-ripple
-          clickable
-          to="/cadastrar"
-          @click="drawer = false"
-        >
+        <q-item v-if="!isAuthenticated" v-ripple clickable to="/cadastrar" @click="drawer = false">
           <q-item-section avatar><q-icon name="person_add" /></q-item-section>
           <q-item-section>Cadastrar</q-item-section>
         </q-item>
@@ -172,7 +160,8 @@ async function handleLogout() {
     drawer.value = false
     Notify.create({
       type: 'warning',
-      message: 'A sessão foi encerrada neste dispositivo, mas não foi possível confirmar com o servidor.',
+      message:
+        'A sessão foi encerrada neste dispositivo, mas não foi possível confirmar com o servidor.',
     })
   }
 }

@@ -8,9 +8,7 @@
 
         <div class="intro-copy">
           <div class="text-overline text-primary text-weight-bold">BEM-VINDO DE VOLTA</div>
-          <h1 class="text-h3 text-weight-bold q-mt-sm q-mb-md">
-            Seu próximo negócio começa aqui.
-          </h1>
+          <h1 class="text-h3 text-weight-bold q-mt-sm q-mb-md">Seu próximo negócio começa aqui.</h1>
           <p class="text-body1 text-grey-5 q-mb-none">
             Entre na sua conta para continuar acompanhando seus veículos e anúncios.
           </p>
@@ -162,8 +160,7 @@ async function submit() {
 <style scoped>
 .login-page {
   min-height: 580px;
-  background:
-    radial-gradient(ellipse at 12% 18%, rgba(229, 57, 53, 0.1), transparent 34%), #f5f6f8;
+  background: radial-gradient(ellipse at 12% 18%, rgba(229, 57, 53, 0.1), transparent 34%), #f5f6f8;
 }
 
 .login-layout {
