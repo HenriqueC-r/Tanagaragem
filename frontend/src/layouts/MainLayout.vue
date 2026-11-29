@@ -135,6 +135,7 @@ const { isAuthenticated, user } = auth
 const links = [
   { label: 'Início', to: '/', icon: 'home' },
   { label: 'Veículos', to: '/veiculos', icon: 'directions_car' },
+  { label: 'Planos', to: '/planos', icon: 'sell' },
 ]
 
 onMounted(async () => {

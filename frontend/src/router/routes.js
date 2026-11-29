@@ -16,6 +16,10 @@ const routes = [
         component: () => import('../pages/VehicleDetailPage.vue'),
       },
       {
+        path: 'planos',
+        component: () => import('../pages/PlansPage.vue'),
+      },
+      {
         path: 'entrar',
         component: () => import('../pages/LoginPage.vue'),
       },
