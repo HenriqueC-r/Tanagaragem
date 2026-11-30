@@ -187,9 +187,21 @@ export async function fetchVehicleModels(category, brandCode) {
 
 export function groupVehicleModels(names, category) {
   const groups = new Map()
+  const firstWordCounts = new Map()
+
+  if (category !== 'motorcycle') {
+    for (const name of names) {
+      const firstWord = name.trim().split(/\s+/)[0]
+      firstWordCounts.set(firstWord, (firstWordCounts.get(firstWord) || 0) + 1)
+    }
+  }
 
   for (const name of names) {
-    const { model, version } = splitModelAndVersion(name, category)
+    const [firstWord, ...remainingWords] = name.trim().split(/\s+/)
+    const hasModelFamily = (firstWordCounts.get(firstWord) || 0) >= 5
+    const { model, version } = hasModelFamily
+      ? { model: firstWord, version: remainingWords.join(' ') }
+      : splitModelAndVersion(name, category)
     const group = groups.get(model) || { label: model, value: model, versions: [] }
 
     if (version && !group.versions.includes(version)) group.versions.push(version)
