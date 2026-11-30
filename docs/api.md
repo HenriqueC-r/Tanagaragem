@@ -71,7 +71,7 @@ Para destaques, `limit` é opcional e aceita de 1 a 24 (padrão: 8). Para planos
 
 ### Cadastro
 
-Campos obrigatórios: `name`, `email`, `password`, `password_confirmation`, `type`, `cpf`, `phone`, `city` e `state`. `type` aceita `person` ou `store`. Para lojas, `company_name` e `cnpj` também são obrigatórios. CPF e CNPJ devem ser válidos; o backend normaliza os documentos removendo caracteres não numéricos.
+Campos obrigatórios: `name`, `email`, `password`, `password_confirmation`, `type`, `cpf`, `phone`, `city` e `state`. `type` aceita `person` ou `store`. Para lojas, `company_name` e `cnpj` também são obrigatórios. CPF e CNPJ devem ser válidos. O backend remove a pontuação: o CPF fica só com dígitos e o CNPJ com letras maiúsculas e números (o formato alfanumérico da Receita Federal, em vigor desde julho de 2026, é aceito).
 
 Exemplo para pessoa:
 

@@ -32,6 +32,12 @@ class AuthController extends Controller
                 $company = false;
             }
 
+            // CNPJ com letras (formato novo, desde julho/2026): a consulta pode ainda não
+            // reconhecê-lo. Nesse caso a loja fica pendente em vez de ser recusada.
+            if ($company === null && ! ctype_digit($data['cnpj'])) {
+                $company = false;
+            }
+
             if ($company === null) {
                 throw ValidationException::withMessages([
                     'cnpj' => 'CNPJ não encontrado na Receita Federal.',

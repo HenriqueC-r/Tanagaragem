@@ -137,10 +137,10 @@
                   v-model="form.cnpj"
                   outlined
                   label="CNPJ"
-                  mask="##.###.###/####-##"
+                  mask="XX.XXX.XXX/XXXX-##"
                   autocomplete="off"
                   :disable="loading"
-                  :rules="[(value) => digits(value).length === 14 || 'Informe um CNPJ válido.']"
+                  :rules="[(value) => cnpjChars(value).length === 14 || 'Informe um CNPJ válido.']"
                   lazy-rules
                 >
                   <template #prepend><q-icon name="domain" /></template>
@@ -407,6 +407,14 @@ watch(
   { immediate: true },
 )
 
+// O CNPJ pode ter letras (formato alfanumérico, desde julho de 2026):
+// mantém letras e números, sem pontuação.
+function cnpjChars(value) {
+  return String(value || '')
+    .replace(/[^0-9A-Za-z]/g, '')
+    .toUpperCase()
+}
+
 function digits(value) {
   return String(value || '').replace(/\D/g, '')
 }
@@ -448,7 +456,7 @@ async function submit() {
     cpf: digits(form.cpf),
     // O telefone vai só com dígitos, como CPF e CNPJ: a máscara é só para exibir.
     phone: digits(form.phone),
-    cnpj: isStore.value ? digits(form.cnpj) : null,
+    cnpj: isStore.value ? cnpjChars(form.cnpj) : null,
     company_name: isStore.value ? form.company_name : null,
   }
 
