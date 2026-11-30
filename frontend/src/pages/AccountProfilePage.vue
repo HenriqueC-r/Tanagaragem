@@ -6,7 +6,13 @@
           <h1 class="page-title">Meu perfil</h1>
           <div class="text-grey-7">Veja os dados da sua conta e atualize sua foto.</div>
         </div>
-        <q-btn flat no-caps color="primary" label="Voltar à minha conta" to="/minha-conta/anuncios" />
+        <q-btn
+          flat
+          no-caps
+          color="primary"
+          label="Voltar à minha conta"
+          to="/minha-conta/anuncios"
+        />
       </div>
 
       <q-banner v-if="error" rounded class="bg-red-1 text-negative q-mb-md">
@@ -17,12 +23,18 @@
       <q-card flat bordered class="q-pa-lg">
         <div class="profile-identity">
           <q-avatar size="104px" color="grey-3" text-color="grey-8">
-            <img v-if="user?.profile_photo_url" :src="user.profile_photo_url" :alt="`Foto de ${accountName}`" />
+            <img
+              v-if="user?.profile_photo_url"
+              :src="user.profile_photo_url"
+              :alt="`Foto de ${accountName}`"
+            />
             <q-icon v-else :name="user?.type === 'store' ? 'storefront' : 'person'" size="52px" />
           </q-avatar>
           <div>
             <div class="text-h5 text-weight-bold">{{ accountName }}</div>
-            <div class="text-grey-7">{{ user?.type === 'store' ? 'Conta de loja' : 'Pessoa física' }}</div>
+            <div class="text-grey-7">
+              {{ user?.type === 'store' ? 'Conta de loja' : 'Pessoa física' }}
+            </div>
             <q-file
               v-model="photo"
               outlined

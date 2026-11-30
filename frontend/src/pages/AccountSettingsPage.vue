@@ -59,7 +59,9 @@ import { useAuth } from '../stores/auth'
 const $q = useQuasar()
 const { user } = useAuth()
 const theme = ref($q.dark.isActive ? 'dark' : 'light')
-const accountLabel = computed(() => (user.value?.type === 'store' ? 'Minha empresa' : 'Minha conta'))
+const accountLabel = computed(() =>
+  user.value?.type === 'store' ? 'Minha empresa' : 'Minha conta',
+)
 
 function setTheme(value) {
   $q.dark.set(value === 'dark')

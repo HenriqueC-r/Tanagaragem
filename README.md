@@ -42,15 +42,17 @@ O repositório contém duas aplicações independentes:
 - Listagem e página de detalhes dos veículos.
 - Layout responsivo, incluindo cards horizontais em telas pequenas.
 - Cadastro e login integrados à API para pessoas físicas e lojas.
-- Validação da sessão e opção de sair.
-- A rota de criação de anúncios ainda é um placeholder; publicar anúncios pela interface ainda não está disponível.
+- Área autenticada para criar e gerenciar anúncios de veículos.
+- Perfil da conta com envio de foto, além de páginas de configurações.
+- Tema claro ou escuro, com preferência salva no navegador.
+- Acesso à área de anúncios identificado como “Minha conta” ou “Minha empresa”, conforme o tipo de conta.
 
 ### API
 
 - Consulta pública, filtros e paginação de veículos.
 - Consulta de veículos em destaque, categorias e planos.
 - Cadastro e login com tokens Sanctum.
-- Área autenticada para gerenciar veículos e fotos, incluindo publicação, pausa e marcação como vendido.
+- Área autenticada para gerenciar veículos, fotos de anúncios e foto de perfil, incluindo publicação, pausa e marcação como vendido.
 - Regras de publicação relacionadas a fotos, status do anúncio e limites do plano.
 - Referência de endpoints, campos e exemplos: [Documentação da API](./docs/api.md).
 
@@ -164,16 +166,20 @@ docker compose exec app php artisan test
 
 O frontend usa URLs com hash, por exemplo `/#/veiculos/10`.
 
-| Caminho                 | Conteúdo                                        |
-| ----------------------- | ----------------------------------------------- |
-| `/`                     | Página inicial                                  |
-| `/veiculos`             | Busca e listagem                                |
-| `/veiculos/:id`         | Detalhes do veículo                             |
-| `/planos`               | Planos para pessoa física ou loja               |
-| `/entrar`               | Login integrado à API                           |
-| `/cadastrar`            | Cadastro de pessoa ou loja                      |
-| `/minha-conta/anuncios` | Anúncios da conta autenticada                   |
-| `/anunciar`             | Redireciona para a área de anúncios (com login) |
+| Caminho                              | Conteúdo                                              |
+| ------------------------------------ | ----------------------------------------------------- |
+| `/`                                  | Página inicial                                        |
+| `/veiculos`                          | Busca e listagem                                      |
+| `/veiculos/:id`                      | Detalhes do veículo                                   |
+| `/planos`                            | Planos para pessoa física ou loja                    |
+| `/entrar`                            | Login integrado à API                                 |
+| `/cadastrar`                         | Cadastro de pessoa ou loja                            |
+| `/minha-conta/anuncios`              | Área autenticada para gerenciar anúncios             |
+| `/minha-conta/anuncios/novo`          | Formulário de criação de anúncio (requer login)       |
+| `/minha-conta/anuncios/:id/editar`    | Edição de anúncio (requer login)                      |
+| `/minha-conta/perfil`                | Dados da conta e atualização da foto (requer login)   |
+| `/minha-conta/configuracoes`          | Preferência de tema e atalhos da conta (requer login) |
+| `/anunciar`                          | Redireciona para o formulário de anúncio              |
 
 ## Estrutura do repositório
 

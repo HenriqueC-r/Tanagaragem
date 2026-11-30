@@ -39,14 +39,7 @@
           to="/entrar"
           class="gt-xs q-mr-sm"
         />
-        <q-btn
-          v-else
-          flat
-          round
-          dense
-          aria-label="Menu da conta"
-          class="q-mr-sm"
-        >
+        <q-btn v-else flat round dense aria-label="Menu da conta" class="q-mr-sm">
           <q-avatar v-if="user?.profile_photo_url" size="28px">
             <img :src="user.profile_photo_url" :alt="`Foto de ${accountName}`" />
           </q-avatar>
@@ -194,7 +187,9 @@ const accountName = computed(() =>
     ? user.value.company_name || user.value.name
     : user.value?.name || 'Minha conta',
 )
-const accountLabel = computed(() => (user.value?.type === 'store' ? 'Minha empresa' : 'Minha conta'))
+const accountLabel = computed(() =>
+  user.value?.type === 'store' ? 'Minha empresa' : 'Minha conta',
+)
 
 const links = [
   { label: 'Início', to: '/', icon: 'home' },
