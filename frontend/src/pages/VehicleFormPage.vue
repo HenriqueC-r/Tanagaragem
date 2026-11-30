@@ -109,6 +109,8 @@
                   map-options
                   use-input
                   input-debounce="0"
+                  clearable
+                  clear-value=""
                   class="q-mb-sm"
                   :disable="saving || readOnly || brandLoading"
                   :loading="brandLoading"
@@ -138,6 +140,8 @@
                   map-options
                   use-input
                   input-debounce="0"
+                  clearable
+                  clear-value=""
                   class="q-mb-sm"
                   :disable="saving || readOnly || !form.brand || modelLoading"
                   :loading="modelLoading"
