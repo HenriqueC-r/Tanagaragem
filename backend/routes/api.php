@@ -27,6 +27,8 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
+    Route::post('/me/photo', [AuthController::class, 'updateProfilePhoto'])
+        ->middleware('throttle:10,1,profile-photos');
     Route::post('/logout', [AuthController::class, 'logout']);
 
     Route::prefix('my/vehicles')->group(function () {

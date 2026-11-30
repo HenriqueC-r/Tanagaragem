@@ -28,13 +28,14 @@ async function request(path, { params = {}, method = 'GET', body = null, token =
   }
 
   const headers = { Accept: 'application/json' }
-  if (body) headers['Content-Type'] = 'application/json'
+  const isForm = body instanceof FormData
+  if (body && !isForm) headers['Content-Type'] = 'application/json'
   if (token) headers.Authorization = `Bearer ${token}`
 
   const response = await fetch(url, {
     method,
     headers,
-    body: body ? JSON.stringify(body) : null,
+    body: body ? (isForm ? body : JSON.stringify(body)) : null,
   })
 
   const data = await response.json().catch(() => null)
@@ -59,6 +60,11 @@ export const getPlans = (type) => request('/plans', { params: { for: type } })
 export const login = (credentials) => request('/login', { method: 'POST', body: credentials })
 export const register = (details) => request('/register', { method: 'POST', body: details })
 export const getCurrentUser = (token) => request('/me', { token })
+export const updateProfilePhoto = (token, photo) => {
+  const form = new FormData()
+  form.append('photo', photo)
+  return request('/me/photo', { method: 'POST', token, body: form })
+}
 export const logout = (token) => request('/logout', { method: 'POST', token })
 
 // Área do anunciante (exigem login)
@@ -71,3 +77,23 @@ export const markVehicleSold = (token, id) =>
   request(`/my/vehicles/${id}/sold`, { method: 'POST', token })
 export const deleteVehicle = (token, id) =>
   request(`/my/vehicles/${id}`, { method: 'DELETE', token })
+
+export const getMyVehicle = (token, id) => request(`/my/vehicles/${id}`, { token })
+export const createVehicle = (token, data) =>
+  request('/my/vehicles', { method: 'POST', token, body: data })
+export const updateVehicle = (token, id, data) =>
+  request(`/my/vehicles/${id}`, { method: 'PUT', token, body: data })
+
+export const uploadVehiclePhotos = (token, id, files) => {
+  const form = new FormData()
+  for (const file of files) form.append('photos[]', file)
+  return request(`/my/vehicles/${id}/photos`, { method: 'POST', token, body: form })
+}
+export const deleteVehiclePhoto = (token, id, photoId) =>
+  request(`/my/vehicles/${id}/photos/${photoId}`, { method: 'DELETE', token })
+export const orderVehiclePhotos = (token, id, photoIds) =>
+  request(`/my/vehicles/${id}/photos/order`, {
+    method: 'PUT',
+    token,
+    body: { photo_ids: photoIds },
+  })

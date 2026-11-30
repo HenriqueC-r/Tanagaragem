@@ -9,6 +9,9 @@ use App\Services\CnpjLookup;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use RuntimeException;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -105,6 +108,38 @@ class AuthController extends Controller
             'plan' => $plan?->only(['name', 'slug', 'vehicle_limit']),
             'active_vehicles' => $user->activeVehiclesCount(),
             'can_publish' => $user->canPublishVehicle(),
+        ]);
+    }
+
+    public function updateProfilePhoto(Request $request): JsonResponse
+    {
+        $request->validate([
+            'photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        /** @var User $user */
+        $user = $request->user();
+        $previousPath = $user->profile_photo_path;
+        $photo = $request->file('photo');
+        $path = $photo->storeAs(
+            "profile-photos/{$user->id}",
+            Str::uuid() . '.' . $photo->extension(),
+            'public'
+        );
+
+        if (! $path) {
+            throw new RuntimeException('Não foi possível salvar a foto de perfil.');
+        }
+
+        $user->forceFill(['profile_photo_path' => $path])->save();
+
+        if ($previousPath) {
+            Storage::disk('public')->delete($previousPath);
+        }
+
+        return response()->json([
+            'message' => 'Foto de perfil atualizada.',
+            'user' => $user->fresh(),
         ]);
     }
 

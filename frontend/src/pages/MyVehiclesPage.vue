@@ -8,15 +8,33 @@
         </div>
         <div class="col-12 col-sm-auto">
           <q-btn
-            disable
             unelevated
             no-caps
             color="primary"
             icon="add"
-            label="Novo anúncio (em breve)"
+            label="Novo anúncio"
+            to="/minha-conta/anuncios/novo"
           />
         </div>
       </div>
+
+      <q-card v-if="account" flat bordered class="account-card q-pa-md q-mb-lg">
+        <q-avatar size="64px" color="grey-3" text-color="grey-8">
+          <img
+            v-if="account.profile_photo_url"
+            :src="account.profile_photo_url"
+            :alt="`Foto de ${accountName}`"
+          />
+          <q-icon v-else :name="account.type === 'store' ? 'storefront' : 'person'" size="32px" />
+        </q-avatar>
+        <div class="account-info">
+          <div class="text-subtitle1 text-weight-bold">{{ accountName }}</div>
+          <div class="text-caption text-grey-7">
+            {{ account.type === 'store' ? 'Conta de loja' : 'Pessoa física' }} · {{ account.email }}
+          </div>
+        </div>
+        <q-btn flat no-caps color="primary" label="Editar perfil" to="/minha-conta/perfil" />
+      </q-card>
 
       <q-card flat bordered class="q-pa-md q-mb-lg">
         <q-skeleton v-if="!summary" height="48px" />
@@ -123,6 +141,16 @@
 
           <div class="actions">
             <q-btn
+              v-if="vehicle.status !== 'sold'"
+              flat
+              dense
+              no-caps
+              color="primary"
+              icon="edit"
+              label="Editar"
+              :to="`/minha-conta/anuncios/${vehicle.id}/editar`"
+            />
+            <q-btn
               v-if="vehicle.status === 'active'"
               flat
               dense
@@ -187,7 +215,16 @@
         <div class="text-h6 q-mt-sm">
           {{ filter === 'all' ? 'Você ainda não tem anúncios' : 'Nenhum anúncio neste filtro' }}
         </div>
-        <div v-if="filter === 'all'">Em breve você poderá criar o seu primeiro por aqui.</div>
+        <q-btn
+          v-if="filter === 'all'"
+          unelevated
+          no-caps
+          color="primary"
+          icon="add"
+          label="Criar meu primeiro anúncio"
+          class="q-mt-md"
+          to="/minha-conta/anuncios/novo"
+        />
       </div>
     </div>
 
@@ -253,6 +290,12 @@ const ACTIONS = {
 
 const vehicles = ref([])
 const summary = ref(null)
+const account = computed(() => summary.value?.user || auth.user.value)
+const accountName = computed(() =>
+  account.value?.type === 'store'
+    ? account.value.company_name || account.value.name
+    : account.value?.name || 'Minha conta',
+)
 const loading = ref(true)
 const error = ref('')
 const filter = ref('all')
@@ -392,6 +435,17 @@ onMounted(() => {
   gap: 12px;
 }
 
+.account-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.account-info {
+  min-width: 0;
+  flex: 1;
+}
+
 .vehicle-row {
   display: grid;
   grid-template-columns: 150px minmax(0, 1fr) auto;
@@ -418,6 +472,18 @@ onMounted(() => {
 }
 
 @media (max-width: 700px) {
+  .account-card {
+    flex-wrap: wrap;
+  }
+
+  .account-info {
+    flex-basis: calc(100% - 80px);
+  }
+
+  .account-card > .q-btn {
+    margin-left: 80px;
+  }
+
   .vehicle-row {
     grid-template-columns: 110px minmax(0, 1fr);
     gap: 12px;

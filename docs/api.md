@@ -66,6 +66,7 @@ Para destaques, `limit` é opcional e aceita de 1 a 24 (padrão: 8). Para planos
 | POST   | `/register` | Não          | Cria uma conta de pessoa ou loja.           |
 | POST   | `/login`    | Não          | Valida credenciais e emite um token.        |
 | GET    | `/me`       | Sim          | Retorna usuário, plano e situação da conta. |
+| POST   | `/me/photo` | Sim          | Atualiza a foto do perfil (JPG, PNG ou WebP, até 2 MB). |
 | POST   | `/logout`   | Sim          | Revoga o token atual.                       |
 
 ### Cadastro
@@ -102,6 +103,7 @@ Login recebe `email` e `password`:
 ```
 
 A resposta contém `token` e `user`. `GET /me` também retorna `store_status`, `plan`, `active_vehicles` e `can_publish`.
+O usuário inclui `profile_photo_url`, que é `null` até uma foto ser enviada. Para atualizar a foto, envie o arquivo no campo `photo` como `multipart/form-data` para `POST /me/photo`.
 
 ## Anúncios da conta autenticada
 

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -12,17 +13,29 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
     'name', 'email', 'password',
     'type', 'cpf', 'phone', 'city', 'state',
     'company_name', 'cnpj',
 ])]
-#[Hidden(['password', 'remember_token', 'cpf'])]
+#[Hidden(['password', 'remember_token', 'cpf', 'profile_photo_path'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
+
+    protected $appends = ['profile_photo_url'];
+
+    protected function profilePhotoUrl(): Attribute
+    {
+        return Attribute::get(
+            fn () => $this->profile_photo_path
+                ? Storage::disk('public')->url($this->profile_photo_path)
+                : null
+        );
+    }
 
     public const TYPE_PERSON = 'person';
     public const TYPE_STORE = 'store';

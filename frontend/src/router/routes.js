@@ -32,10 +32,30 @@ const routes = [
         component: () => import('../pages/MyVehiclesPage.vue'),
         meta: { requiresAuth: true },
       },
-      // Por enquanto "Anunciar" leva à lista; vira o formulário na próxima etapa.
+      {
+        path: 'minha-conta/perfil',
+        component: () => import('../pages/AccountProfilePage.vue'),
+        meta: { requiresAuth: true },
+      },
+      {
+        path: 'minha-conta/configuracoes',
+        component: () => import('../pages/AccountSettingsPage.vue'),
+        meta: { requiresAuth: true },
+      },
+      {
+        path: 'minha-conta/anuncios/novo',
+        component: () => import('../pages/VehicleFormPage.vue'),
+        meta: { requiresAuth: true },
+      },
+      {
+        path: 'minha-conta/anuncios/:id/editar',
+        component: () => import('../pages/VehicleFormPage.vue'),
+        meta: { requiresAuth: true },
+      },
+      // "Anunciar Agora" leva ao formulário (se não estiver logado, pede o login antes).
       {
         path: 'anunciar',
-        redirect: '/minha-conta/anuncios',
+        redirect: '/minha-conta/anuncios/novo',
       },
     ],
   },

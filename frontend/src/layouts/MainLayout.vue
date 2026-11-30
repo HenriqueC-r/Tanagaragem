@@ -44,14 +44,25 @@
           flat
           round
           dense
-          icon="account_circle"
           aria-label="Menu da conta"
           class="q-mr-sm"
         >
+          <q-avatar v-if="user?.profile_photo_url" size="28px">
+            <img :src="user.profile_photo_url" :alt="`Foto de ${accountName}`" />
+          </q-avatar>
+          <q-icon v-else name="account_circle" />
           <q-menu>
-            <q-list style="min-width: 190px">
-              <q-item-label header>{{ user?.name || 'Minha conta' }}</q-item-label>
+            <q-list style="min-width: 220px">
+              <q-item-label header>{{ accountName }}</q-item-label>
               <q-separator />
+              <q-item v-close-popup clickable to="/minha-conta/perfil">
+                <q-item-section avatar><q-icon name="person" /></q-item-section>
+                <q-item-section>Meu perfil</q-item-section>
+              </q-item>
+              <q-item v-close-popup clickable to="/minha-conta/configuracoes">
+                <q-item-section avatar><q-icon name="settings" /></q-item-section>
+                <q-item-section>Configurações</q-item-section>
+              </q-item>
               <q-item v-close-popup clickable to="/minha-conta/anuncios">
                 <q-item-section avatar><q-icon name="directions_car" /></q-item-section>
                 <q-item-section>Meus anúncios</q-item-section>
@@ -63,6 +74,15 @@
             </q-list>
           </q-menu>
         </q-btn>
+        <q-btn
+          v-if="isAuthenticated"
+          unelevated
+          no-caps
+          color="primary"
+          :label="accountLabel"
+          to="/minha-conta/anuncios"
+          class="gt-xs q-mr-sm"
+        />
         <q-btn
           v-if="!isAuthenticated"
           flat
@@ -120,7 +140,27 @@
           @click="drawer = false"
         >
           <q-item-section avatar><q-icon name="directions_car" /></q-item-section>
-          <q-item-section>Meus anúncios</q-item-section>
+          <q-item-section>{{ accountLabel }}</q-item-section>
+        </q-item>
+        <q-item
+          v-if="isAuthenticated"
+          v-ripple
+          clickable
+          to="/minha-conta/perfil"
+          @click="drawer = false"
+        >
+          <q-item-section avatar><q-icon name="person" /></q-item-section>
+          <q-item-section>Meu perfil</q-item-section>
+        </q-item>
+        <q-item
+          v-if="isAuthenticated"
+          v-ripple
+          clickable
+          to="/minha-conta/configuracoes"
+          @click="drawer = false"
+        >
+          <q-item-section avatar><q-icon name="settings" /></q-item-section>
+          <q-item-section>Configurações</q-item-section>
         </q-item>
         <q-item v-if="isAuthenticated" v-ripple clickable @click="handleLogout">
           <q-item-section avatar><q-icon name="logout" /></q-item-section>
@@ -138,13 +178,19 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { Notify } from 'quasar'
 import { useAuth } from '../stores/auth'
 
 const drawer = ref(false)
 const auth = useAuth()
 const { isAuthenticated, user } = auth
+const accountName = computed(() =>
+  user.value?.type === 'store'
+    ? user.value.company_name || user.value.name
+    : user.value?.name || 'Minha conta',
+)
+const accountLabel = computed(() => (user.value?.type === 'store' ? 'Minha empresa' : 'Minha conta'))
 
 const links = [
   { label: 'Início', to: '/', icon: 'home' },
