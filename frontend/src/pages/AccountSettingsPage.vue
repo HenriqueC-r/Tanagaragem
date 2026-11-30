@@ -2,9 +2,34 @@
   <q-page class="q-py-xl">
     <div class="container q-px-md settings-page">
       <h1 class="page-title">Configurações</h1>
-      <p class="text-grey-7 q-mb-lg">Acesse e gerencie as informações da sua conta.</p>
+      <p class="text-grey-7 q-mb-lg">Personalize o tema e gerencie as informações da sua conta.</p>
 
-      <q-list bordered separator class="rounded-borders bg-white">
+      <q-card flat bordered class="q-mb-lg">
+        <q-card-section class="row items-center justify-between q-col-gutter-md">
+          <div class="col">
+            <div class="text-subtitle1 text-weight-medium">Tema</div>
+            <div class="text-caption text-grey-7">Escolha a aparência do site.</div>
+          </div>
+          <div class="col-auto">
+            <q-btn-toggle
+              v-model="theme"
+              no-caps
+              unelevated
+              toggle-color="primary"
+              :color="$q.dark.isActive ? 'grey-9' : 'grey-2'"
+              :text-color="$q.dark.isActive ? 'white' : 'dark'"
+              :options="[
+                { label: 'Claro', value: 'light', icon: 'light_mode' },
+                { label: 'Escuro', value: 'dark', icon: 'dark_mode' },
+              ]"
+              aria-label="Escolher tema"
+              @update:model-value="setTheme"
+            />
+          </div>
+        </q-card-section>
+      </q-card>
+
+      <q-list bordered separator class="rounded-borders">
         <q-item v-ripple clickable to="/minha-conta/perfil">
           <q-item-section avatar><q-icon name="person" color="primary" /></q-item-section>
           <q-item-section>
@@ -27,11 +52,19 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { useQuasar } from 'quasar'
 import { useAuth } from '../stores/auth'
 
+const $q = useQuasar()
 const { user } = useAuth()
+const theme = ref($q.dark.isActive ? 'dark' : 'light')
 const accountLabel = computed(() => (user.value?.type === 'store' ? 'Minha empresa' : 'Minha conta'))
+
+function setTheme(value) {
+  $q.dark.set(value === 'dark')
+  localStorage.setItem('tanagaragem.theme', value)
+}
 
 onMounted(() => {
   document.title = 'Configurações | Tá na Garagem'

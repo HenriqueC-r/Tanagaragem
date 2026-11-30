@@ -179,10 +179,14 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { Notify } from 'quasar'
+import { Notify, useQuasar } from 'quasar'
 import { useAuth } from '../stores/auth'
 
 const drawer = ref(false)
+const $q = useQuasar()
+const savedTheme = localStorage.getItem('tanagaragem.theme')
+$q.dark.set(savedTheme === 'dark')
+
 const auth = useAuth()
 const { isAuthenticated, user } = auth
 const accountName = computed(() =>

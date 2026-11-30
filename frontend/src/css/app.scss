@@ -6,3 +6,11 @@
   margin-left: auto;
   margin-right: auto;
 }
+
+body.body--dark .bg-white {
+  background-color: #1d1d1d !important;
+}
+
+body.body--dark .text-grey-7 {
+  color: #b0bec5 !important;
+}
