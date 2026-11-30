@@ -51,6 +51,8 @@ A área de anúncios em `src/pages/MyVehiclesPage.vue` mostra a identificação 
 
 Na página de perfil, a pessoa pode enviar uma imagem JPG, PNG ou WebP de até 2 MB. O frontend envia o arquivo para `POST /api/me/photo`; a API devolve o usuário atualizado, incluindo `profile_photo_url`. A referência completa está em [`docs/api.md`](../../docs/api.md).
 
+No formulário de anúncios, marcas populares e modelos são selecionados em listas pesquisáveis da FIPE. As marcas disponíveis dependem do tipo de veículo; ao escolher uma marca, o formulário carrega apenas os modelos correspondentes e agrupa suas versões (por exemplo, “Belina GL” e “Belina L” aparecem como modelo “Belina”, com as variantes no campo “Versão”). A opção “Outro” permite informar manualmente o nome do modelo ou uma versão que não esteja na lista. Se o catálogo estiver indisponível, a tela informa e permite tentar novamente. Ao editar anúncios antigos, a marca e o modelo já salvos continuam preservados.
+
 ## Tema claro e escuro
 
 A página `src/pages/AccountSettingsPage.vue` permite selecionar os temas claro e escuro. O tema é aplicado globalmente pelo Quasar e a escolha fica persistida no `localStorage` do navegador com a chave `tanagaragem.theme`. Se não houver preferência salva, a aplicação inicia no tema claro.

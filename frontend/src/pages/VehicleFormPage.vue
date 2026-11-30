@@ -74,20 +74,52 @@
                 :disable="saving || readOnly"
                 :rules="[required('Escolha o tipo de veículo.')]"
                 lazy-rules
+                @update:model-value="onCategoryChange"
               />
 
+              <q-banner
+                v-if="brandError || modelError"
+                rounded
+                class="bg-orange-1 text-orange-10 q-mb-sm"
+              >
+                <template #avatar><q-icon name="warning" /></template>
+                {{
+                  brandError
+                    ? 'Não foi possível carregar as marcas.'
+                    : 'Não foi possível carregar os modelos desta marca.'
+                }}
+                <template #action>
+                  <q-btn
+                    flat
+                    no-caps
+                    label="Tentar novamente"
+                    @click="
+                      brandError ? loadBrands(Boolean(form.brand)) : loadModels(Boolean(form.model))
+                    "
+                  />
+                </template>
+              </q-banner>
+
               <div class="grid-2">
-                <q-input
-                  v-model.trim="form.brand"
+                <q-select
+                  v-model="form.brand"
                   outlined
                   label="Marca"
-                  maxlength="100"
+                  emit-value
+                  map-options
+                  use-input
+                  input-debounce="0"
                   class="q-mb-sm"
-                  :disable="saving || readOnly"
+                  :disable="saving || readOnly || brandLoading"
+                  :loading="brandLoading"
+                  :options="brandChoices"
                   :rules="[required('Informe a marca.')]"
                   lazy-rules
+                  @filter="filterBrands"
+                  @update:model-value="onBrandChange"
                 />
                 <q-input
+                  v-if="form.brand === 'Outro'"
                   v-model.trim="form.model"
                   outlined
                   label="Modelo"
@@ -97,13 +129,45 @@
                   :rules="[required('Informe o modelo.')]"
                   lazy-rules
                 />
+                <q-select
+                  v-else
+                  v-model="form.model"
+                  outlined
+                  label="Modelo"
+                  emit-value
+                  map-options
+                  use-input
+                  input-debounce="0"
+                  class="q-mb-sm"
+                  :disable="saving || readOnly || !form.brand || modelLoading"
+                  :loading="modelLoading"
+                  :options="modelChoices"
+                  :hint="!form.brand ? 'Selecione a marca primeiro.' : ''"
+                  :rules="[required('Informe o modelo.')]"
+                  lazy-rules
+                  @filter="filterModels"
+                  @update:model-value="onModelChange"
+                />
               </div>
 
+              <q-select
+                v-if="hasModelVersions && !manualVersion"
+                :model-value="form.version"
+                outlined
+                label="Versão (opcional)"
+                emit-value
+                map-options
+                class="q-mb-sm"
+                :options="versionChoices"
+                :disable="saving || readOnly"
+                @update:model-value="onVersionChange"
+              />
               <q-input
+                v-else
                 v-model.trim="form.version"
                 outlined
                 label="Versão (opcional)"
-                hint="Ex.: LTZ 1.0, Freedom 1.3"
+                hint="Ex.: GL 1.8, LTZ 1.0, Freedom 1.3"
                 maxlength="150"
                 class="q-mb-sm"
                 :disable="saving || readOnly"
@@ -415,6 +479,7 @@ import {
 import { useAuth } from '../stores/auth'
 import { CATEGORY_LABELS, FUEL_LABELS, TRANSMISSION_LABELS } from '../utils/labels.js'
 import { STATES, fetchCities } from '../utils/ibge.js'
+import { fetchVehicleBrands, fetchVehicleModels } from '../utils/vehicleCatalog.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -472,6 +537,18 @@ const form = reactive({
   description: '',
 })
 
+const brands = ref([])
+const brandChoices = ref([])
+const models = ref([])
+const modelChoices = ref([])
+const brandLoading = ref(false)
+const modelLoading = ref(false)
+const brandError = ref(false)
+const modelError = ref(false)
+const manualVersion = ref(false)
+let brandRequest = 0
+let modelRequest = 0
+
 // ----- Regras de validação -----
 
 const required = (message) => (value) =>
@@ -495,6 +572,119 @@ const normalize = (text) =>
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
+
+function filterBrands(value, update) {
+  update(() => {
+    const term = normalize(value)
+    brandChoices.value = term
+      ? brands.value.filter((brand) => normalize(brand.label).includes(term))
+      : brands.value
+  })
+}
+
+function filterModels(value, update) {
+  update(() => {
+    const term = normalize(value)
+    modelChoices.value = term
+      ? models.value.filter((model) => normalize(model.label).includes(term))
+      : models.value
+  })
+}
+
+function keepCurrentOption(options, value) {
+  if (value && !options.some((option) => option.value === value)) {
+    return [{ label: value, value }, ...options]
+  }
+  return options
+}
+
+const selectedModel = computed(() => models.value.find((model) => model.value === form.model))
+const hasModelVersions = computed(() => Boolean(selectedModel.value?.versions.length))
+const versionChoices = computed(() => {
+  const options = selectedModel.value?.versions || []
+  const choices = keepCurrentOption(options, form.version)
+  return [...choices, { label: 'Outro', value: '__other__' }]
+})
+
+async function loadBrands(preserveSelection = false) {
+  const current = ++brandRequest
+  ++modelRequest
+  brandError.value = false
+  modelError.value = false
+  modelLoading.value = false
+  brands.value = []
+  brandChoices.value = []
+  models.value = []
+  modelChoices.value = keepCurrentOption([], preserveSelection ? form.model : '')
+  brandChoices.value = keepCurrentOption([], preserveSelection ? form.brand : '')
+  brandLoading.value = true
+
+  try {
+    const options = await fetchVehicleBrands(form.category)
+    if (current !== brandRequest) return
+
+    brands.value = options
+    brandChoices.value = keepCurrentOption(options, preserveSelection ? form.brand : '')
+
+    if (preserveSelection && form.brand) {
+      await loadModels(true)
+    }
+  } catch {
+    if (current === brandRequest) brandError.value = true
+  } finally {
+    if (current === brandRequest) brandLoading.value = false
+  }
+}
+
+async function loadModels(preserveSelection = false) {
+  const current = ++modelRequest
+  const brand = brands.value.find((option) => option.value === form.brand)
+  models.value = []
+  modelChoices.value = keepCurrentOption([], preserveSelection ? form.model : '')
+  modelError.value = false
+  modelLoading.value = false
+  if (!brand || brand.value === 'Outro') return
+
+  modelLoading.value = true
+
+  try {
+    const options = await fetchVehicleModels(form.category, brand.code)
+    if (current !== modelRequest) return
+
+    models.value = options
+    modelChoices.value = keepCurrentOption(options, preserveSelection ? form.model : '')
+  } catch {
+    if (current === modelRequest) modelError.value = true
+  } finally {
+    if (current === modelRequest) modelLoading.value = false
+  }
+}
+
+function onCategoryChange() {
+  form.brand = ''
+  form.model = ''
+  form.version = ''
+  manualVersion.value = false
+  loadBrands()
+}
+
+function onBrandChange() {
+  form.model = ''
+  form.version = ''
+  manualVersion.value = false
+  loadModels()
+}
+
+function onModelChange() {
+  form.version = ''
+  manualVersion.value = false
+  modelChoices.value = models.value
+}
+
+function onVersionChange(value) {
+  manualVersion.value = value === '__other__'
+  form.version = manualVersion.value ? '' : value
+}
 
 const cityChoices = computed(() => {
   // Mantém a cidade já gravada na lista, mesmo que o IBGE não a devolva.
@@ -563,6 +753,7 @@ function applyVehicle(data) {
   form.brand = data.brand
   form.model = data.model
   form.version = data.version || ''
+  manualVersion.value = false
   form.year_manufacture = String(data.year_manufacture)
   form.year_model = String(data.year_model)
   form.mileage = String(data.mileage)
@@ -574,6 +765,7 @@ function applyVehicle(data) {
   form.state = data.state
   form.city = data.city
   form.description = data.description || ''
+  loadBrands(true)
 }
 
 async function loadVehicle() {
@@ -599,6 +791,7 @@ async function loadVehicle() {
 
 async function prepareNew() {
   document.title = 'Novo anúncio | Tá na Garagem'
+  loadBrands()
 
   // Sugere a cidade e o estado do cadastro da conta.
   if (!auth.user.value) {
