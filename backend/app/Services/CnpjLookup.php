@@ -3,8 +3,8 @@
 namespace App\Services;
 
 use App\Support\Document;
+use App\Support\PersonName;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Str;
 
 class CnpjLookup
 {
@@ -30,38 +30,63 @@ class CnpjLookup
         $response->throw();
         $data = $response->json();
 
+        $isMei = (bool) ($data['opcao_pelo_mei'] ?? false);
+        $nature = (string) ($data['natureza_juridica'] ?? '');
+
+        // MEI e empresário individual: a razão social é o nome do próprio titular.
+        // Nas demais empresas ela é só o nome da empresa, e não prova nada sobre pessoas.
+        $isIndividual = $isMei || str_contains(PersonName::normalize($nature), 'EMPRESARIO INDIVIDUAL');
+
         return [
             'cnpj' => $cnpj,
             'legal_name' => $data['razao_social'] ?? null,
             'status' => $data['descricao_situacao_cadastral'] ?? null,
             'is_active' => ($data['descricao_situacao_cadastral'] ?? null) === 'ATIVA',
-            'is_mei' => (bool) ($data['opcao_pelo_mei'] ?? false),
+            'is_mei' => $isMei,
+            'is_individual' => $isIndividual,
             'legal_nature' => $data['natureza_juridica'] ?? null,
             'main_activity' => $data['cnae_fiscal_descricao'] ?? null,
+            // Só sócios pessoa física (identificador 2). Se a API não informar, inclui.
             'partners' => collect($data['qsa'] ?? [])
-                ->pluck('nome_socio')->filter()->values()->all(),
+                ->filter(fn ($partner) => (int) ($partner['identificador_de_socio'] ?? 2) === 2)
+                ->map(fn ($partner) => [
+                    'name' => (string) ($partner['nome_socio'] ?? ''),
+                    'cpf_digits' => $this->visibleCpfDigits($partner['cnpj_cpf_do_socio'] ?? null),
+                ])
+                ->filter(fn (array $partner) => $partner['name'] !== '')
+                ->values()
+                ->all(),
         ];
     }
 
     /**
-     * Sugestão de vínculo: o nome da pessoa aparece na razão social
-     * (caso de MEI e empresário individual) ou entre os sócios?
-     * É só uma PISTA, não uma prova: quem aprova é uma pessoa.
+     * Esta pessoa parece ser a titular ou sócia da empresa?
+     *
+     * - MEI / empresário individual: o nome dela precisa bater com a razão social.
+     * - Demais empresas: precisa bater com o nome de um sócio pessoa física e, quando
+     *   a Receita publica os dígitos do meio do CPF do sócio (***123456**), eles
+     *   precisam bater com o CPF informado no cadastro.
+     *
+     * Reduz enganos e tentativas ao acaso, mas NÃO prova que a pessoa é quem diz ser:
+     * o nome de um titular é público. A prova de verdade vem da verificação de e-mail
+     * (ou da análise manual) antes de liberar os anúncios.
      */
-    public function nameMatches(array $lookup, string $personName): bool
+    public function matchesOwner(array $company, string $personName, string $cpf): bool
     {
-        $mine = explode(' ', $this->normalize($personName));
-
-        if (count($mine) < 2) {
-            return false;
+        if ($company['is_individual'] ?? false) {
+            return PersonName::matches($personName, (string) ($company['legal_name'] ?? ''));
         }
 
-        $candidates = array_merge([$lookup['legal_name'] ?? ''], $lookup['partners'] ?? []);
+        $middleDigits = substr(Document::cpf($cpf), 3, 6);
 
-        foreach ($candidates as $candidate) {
-            $words = explode(' ', $this->normalize((string) $candidate));
+        foreach ($company['partners'] ?? [] as $partner) {
+            if (! PersonName::matches($personName, (string) $partner['name'])) {
+                continue;
+            }
 
-            if (count(array_diff($mine, $words)) === 0) {
+            $visible = $partner['cpf_digits'] ?? null;
+
+            if ($visible === null || $visible === $middleDigits) {
                 return true;
             }
         }
@@ -69,12 +94,15 @@ class CnpjLookup
         return false;
     }
 
-    /** Maiúsculas, sem acento, sem números e sem pontuação. */
-    private function normalize(string $name): string
+    /** Os 6 dígitos do meio do CPF que a Receita publica (***123456**), ou null. */
+    private function visibleCpfDigits(?string $value): ?string
     {
-        $name = Str::upper(Str::ascii($name));
-        $name = preg_replace('/[^A-Z ]/', ' ', $name);
+        $digits = preg_replace('/\D/', '', (string) $value);
 
-        return trim(preg_replace('/\s+/', ' ', $name));
+        return match (strlen($digits)) {
+            6 => $digits,
+            11 => substr($digits, 3, 6),
+            default => null,
+        };
     }
 }

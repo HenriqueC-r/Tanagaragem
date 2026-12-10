@@ -50,10 +50,10 @@ class AuthController extends Controller
                 ]);
             }
 
-            // Aprovação automática: CNPJ ativo + nome da pessoa confere
-            // com a razão social (MEI/empresário individual) ou com os sócios.
+            // Aprovação automática: CNPJ ativo e a pessoa parece ser a titular (MEI) ou
+            // sócia da empresa. Não prova identidade; veja CnpjLookup::matchesOwner().
             $approved = $company !== false
-                && $lookup->nameMatches($company, $data['name']);
+                && $lookup->matchesOwner($company, $data['name'], $data['cpf']);
         }
 
         $user = User::create($data);
